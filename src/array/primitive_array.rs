@@ -2,6 +2,8 @@
 
 use bitvec::vec::BitVec;
 
+use crate::scalar::{Scalar, ScalarRef};
+
 use super::{iterator::ArrayIterator, Array, ArrayBuilder};
 
 trait PrimitiveType: Send + Sync + Copy + Default + std::fmt::Debug + 'static {}
@@ -22,7 +24,13 @@ pub struct PrimitiveArrayBuilder<T> {
     bitmap: BitVec,
 }
 
-impl<T: PrimitiveType> Array for PrimitiveArray<T> {
+impl<T> Array for PrimitiveArray<T>
+where
+    T: PrimitiveType,
+    T: Scalar<ArrayType = Self>,
+    for<'a> T: ScalarRef<'a, ArrayType = Self, ScalarType = T>,
+    for<'a> T: Scalar<RefType<'a> = T>,
+{
     type OwnedItem = T;
 
     // since T is a primitve type, instead of reference just copy it
@@ -47,7 +55,13 @@ impl<T: PrimitiveType> Array for PrimitiveArray<T> {
     }
 }
 
-impl<T: PrimitiveType> ArrayBuilder for PrimitiveArrayBuilder<T> {
+impl<T> ArrayBuilder for PrimitiveArrayBuilder<T>
+where
+    T: PrimitiveType,
+    T: Scalar<ArrayType = PrimitiveArray<T>>,
+    for<'a> T: ScalarRef<'a, ArrayType = PrimitiveArray<T>, ScalarType = T>,
+    for<'a> T: Scalar<RefType<'a> = T>,
+{
     type Array = PrimitiveArray<T>;
 
     fn with_capacity(capacity: usize) -> Self {

@@ -6,13 +6,18 @@ pub use iterator::ArrayIterator;
 pub use primitive_array::{F32Array, I32Array};
 pub use string_array::StringArray;
 
+use crate::scalar::{Scalar, ScalarRef};
+
 /// A collection of datatype
-pub trait Array: Send + Sync + Sized + 'static {
+pub trait Array: Send + Sync + Sized + 'static
+where
+    for<'a> Self::OwnedItem: Scalar<RefType<'a> = Self::RefItem<'a>>,
+{
     // 'static lifetime to ensure the type that contains RefItem will outlive it.
     // reference to the item in the array => cheap to copy
-    type RefItem<'a>: Copy + std::fmt::Debug;
+    type RefItem<'a>: Copy + std::fmt::Debug + ScalarRef<'a, ArrayType = Self>;
 
-    type OwnedItem;
+    type OwnedItem: Scalar<ArrayType = Self>;
     // constrain the Associcated Array inside the ArrayBuilder to the current type that call it.
     type Builder: ArrayBuilder<Array = Self>;
 
