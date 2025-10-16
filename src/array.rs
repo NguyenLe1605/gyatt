@@ -15,7 +15,9 @@ where
 {
     // 'static lifetime to ensure the type that contains RefItem will outlive it.
     // reference to the item in the array => cheap to copy
-    type RefItem<'a>: Copy + std::fmt::Debug + ScalarRef<'a, ArrayType = Self>;
+    type RefItem<'a>: Copy
+        + std::fmt::Debug
+        + ScalarRef<'a, ArrayType = Self, ScalarType = Self::OwnedItem>;
 
     type OwnedItem: Scalar<ArrayType = Self>;
     // constrain the Associcated Array inside the ArrayBuilder to the current type that call it.
